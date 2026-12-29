@@ -5,6 +5,12 @@ import { UpdateVariableDefinitions, CheckVariables } from './variables.js'
 
 import { io } from 'socket.io-client'
 
+export function CloseConnection(self: ScriptLauncherInstance): void {
+	// remove handlers first, so closing the old socket cannot change the status of the new connection
+	self.socket?.off().disconnect()
+	self.connected = false
+}
+
 export async function InitConnection(self: ScriptLauncherInstance): Promise<void> {
 	// Initialize Socket.IO connection
 	const ip = self.config.ip
@@ -14,9 +20,12 @@ export async function InitConnection(self: ScriptLauncherInstance): Promise<void
 		self.log('debug', `Connecting to ScriptLauncher at ${ip}:${port}`)
 	}
 
+	CloseConnection(self)
+
 	self.socket = io(`http://${ip}:${port}`)
 
 	self.updateStatus(InstanceStatus.Connecting)
+	CheckVariables(self)
 
 	self.socket.on('connect', () => {
 		self.log('info', 'Connected to ScriptLauncher')

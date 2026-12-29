@@ -4,7 +4,7 @@ import { UpgradeScripts } from './upgrades.js'
 import { UpdateActions } from './actions.js'
 import { UpdateFeedbacks } from './feedbacks.js'
 import { UpdateVariableDefinitions } from './variables.js'
-import { InitConnection } from './api.js'
+import { CloseConnection, InitConnection } from './api.js'
 
 import type { Socket } from 'socket.io-client'
 
@@ -84,6 +84,7 @@ export class ScriptLauncherInstance extends InstanceBase<ModuleConfig> {
 	// When module gets deleted
 	async destroy(): Promise<void> {
 		this.log('debug', 'destroy')
+		CloseConnection(this)
 	}
 
 	async configUpdated(config: ModuleConfig): Promise<void> {
