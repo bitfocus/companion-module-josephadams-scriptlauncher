@@ -1,6 +1,6 @@
 import { ScriptLauncherInstance } from './main.js'
 
-import { emitAppleScript, emitShellCommand } from './api.js'
+import { emitAppleScript, emitPowerCommand, emitShellCommand } from './api.js'
 
 const MODIFIERS = [
 	{ id: 'control', label: 'Control' },
@@ -26,11 +26,7 @@ export function UpdateActions(self: ScriptLauncherInstance): void {
 			],
 			callback: (action) => {
 				const delay = Number(action.options.delay)
-				const obj = {} as any
-				obj.command = 'shutdown'
-				obj.password = self.config.password
-				obj.time = delay
-				self.socket.emit('command', obj)
+				emitPowerCommand(self, 'shutdown', { time: delay })
 			},
 		},
 
@@ -39,10 +35,7 @@ export function UpdateActions(self: ScriptLauncherInstance): void {
 			description: 'Cancel a pending shutdown',
 			options: [],
 			callback: () => {
-				const obj = {} as any
-				obj.command = 'shutdown_cancel'
-				obj.password = self.config.password
-				self.socket.emit('command', obj)
+				emitPowerCommand(self, 'shutdown_cancel')
 			},
 		},
 
@@ -51,10 +44,7 @@ export function UpdateActions(self: ScriptLauncherInstance): void {
 			description: 'Reboot/Restart the computer',
 			options: [],
 			callback: () => {
-				const obj = {} as any
-				obj.command = 'reboot'
-				obj.password = self.config.password
-				self.socket.emit('command', obj)
+				emitPowerCommand(self, 'reboot')
 			},
 		},
 
@@ -63,10 +53,7 @@ export function UpdateActions(self: ScriptLauncherInstance): void {
 			description: 'Lock the computer',
 			options: [],
 			callback: () => {
-				const obj = {} as any
-				obj.command = 'lock'
-				obj.password = self.config.password
-				self.socket.emit('command', obj)
+				emitPowerCommand(self, 'lock')
 			},
 		},
 
