@@ -29,7 +29,7 @@ export function UpdateActions(self: ScriptLauncherInstance): void {
 				const obj = {} as any
 				obj.command = 'shutdown'
 				obj.password = self.config.password
-				obj.delay = delay
+				obj.time = delay
 				self.socket.emit('command', obj)
 			},
 		},
