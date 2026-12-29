@@ -512,3 +512,18 @@ export function emitShellCommand(self: ScriptLauncherInstance, command: string) 
 		stdin: '',
 	})
 }
+
+export function emitPowerCommand(self: ScriptLauncherInstance, command: string, params: { time?: number } = {}) {
+	const { socket } = self
+	const alreadyQueued = socket.sendBuffer.length
+
+	if (socket.connected) {
+		socket.emit('command', { command, password: self.config.password, ...params })
+		if (socket.sendBuffer.length === alreadyQueued) return
+
+		// socket.io still queues while "connected" if the server's pings have stopped, so take the command back out
+		socket.sendBuffer.length = alreadyQueued
+	}
+
+	self.log('warn', `Not connected to ScriptLauncher, ${command} was not sent`)
+}
